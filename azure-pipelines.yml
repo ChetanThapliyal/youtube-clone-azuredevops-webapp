@@ -1,0 +1,56 @@
+trigger: 
+- main
+
+stages:
+- stage: Build
+  displayName: Build Stage
+  jobs:
+  - job: Build
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+      - task: Npm@1
+        displayName: 'npm install'
+        inputs:
+          command: 'install'
+
+      - task: Npm@1
+        displayName: 'npm run build'
+        inputs:
+          command: 'custom'
+          customCommand: 'run build'
+
+      - task: ArchiveFiles@2
+        displayName: 'Archive build folder'
+        inputs:
+          rootFolderOrFile: '$(System.DefaultWorkingDirectory)/build'
+          includeRootFolder: false
+          archiveType: 'zip'
+          archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+
+      - task: PublishBuildArtifacts@1
+        displayName: 'Publish Artifact: drop'
+        inputs:
+          PathtoPublish: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+          ArtifactName: 'drop'
+          publishLocation: 'Container'
+
+- stage: Deploy
+  displayName: Deploy Stage
+  jobs:
+  - deployment: DeployWebApp
+    environment: 'production'
+    pool:
+      vmImage: 'ubuntu-latest'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - task: AzureRmWebAppDeployment@4
+              inputs:
+                ConnectionType: 'AzureRM'
+                azureSubscription: 'subscriptionName(sub_id)'
+                appType: 'webAppLinux'
+                WebAppName: 'ytclone-azdevops'
+                packageForLinux: '$(Pipeline.Workspace)/drop/$(Build.BuildId).zip'
+                RuntimeStack: 'NODE|22-lts'
