@@ -17,13 +17,15 @@ The entire process, from code commit to a live application, is automated and con
 ![service-principle.png](docs/architecture/service-principle.png)
 
 
+![Architecture](docs/architecture/architecture.png)
+
 The workflow is as follows:
-1.  **Code Commit**: A developer pushes code to the main branch of the **Azure Repos** Git repository.
-2.  **CI Trigger**: Being natively integrated, **Azure Pipelines** automatically detects the push and triggers the CI/CD pipeline defined in `azure-pipelines.yml`.
-3.  **Build Stage**: The pipeline agent checks out the code, installs dependencies, and runs the build script (`npm run build`) to create a production-ready artifact.
-4.  **Archive & Publish**: The build output is archived into a `.zip` file and published as a pipeline artifact.
-5.  **Deploy Stage**: A release job downloads the artifact and deploys it to the pre-configured Azure Web App service.
-6.  **Live App**: The new version of the application is now live and accessible to users.
+1. **Code Commit**: A developer pushes code to the main branch of the **Azure Repos** Git repository.
+2. **CI Trigger**: Being natively integrated, **Azure Pipelines** automatically detects the push and triggers the CI/CD pipeline defined in `azure-pipelines.yml`.
+3. **Build Stage**: The pipeline agent checks out the code, installs dependencies, and runs the build script (`npm run build`) to create a production-ready artifact.
+4. **Archive & Publish**: The build output is archived into a `.zip` file and published as a pipeline artifact.
+5. **Deploy Stage**: A release job downloads the artifact and deploys it to the pre-configured Azure Web App service.
+6. **Live App**: The new version of the application is now live and accessible to users.
 
 ![pipeline](docs/screenshots/successful%20build.png)
 
